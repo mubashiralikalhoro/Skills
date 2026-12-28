@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Document</title>
+<!-- DESIGN BASELINE (value + source file for each line; outside a project keep only "Source: generic")
+  Source:      project name and the main files studied
+  Colours:     page, text, primary, accent, borders, and the role each one plays
+  Fonts:       heading, body, weights, and where they load from
+  Logo:        file, and the background it sits on
+  Spacing:     density, padding and gaps, line height
+  Shape:       corner radius, borders, shadows
+  Treatments:  header, cards, tables, buttons worth echoing
+  Overall:     the look in one sentence
+-->
+<style>
+  /* Page size: change BOTH @page size and --page-w/--page-h together (e.g. Letter = 8.5in 11in). */
+  @page { size: A4; margin: 0; }
+  :root { --page-w: 210mm; --page-h: 297mm; --margin: 18mm; --ink: #1a1a1a; --muted: #666; --accent: #2b59c3;
+          --paper: #fff; --line: #ddd;
+          --font-body: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; --font-heading: var(--font-body); }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font: 11pt/1.5 var(--font-body); color: var(--ink);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* Each .page section = one PDF page. Fixed size, so the preview is the PDF. */
+  .page { width: var(--page-w); height: var(--page-h); padding: var(--margin);
+          position: relative; overflow: hidden; break-after: page; background: var(--paper); }
+  .page:last-child { break-after: auto; }
+  .page-number { position: absolute; bottom: 10mm; right: var(--margin); font-size: 9pt; color: var(--muted); }
+
+  h1, h2, h3 { font-family: var(--font-heading); }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6mm; }
+  h2 { font-size: 15pt; margin: 8mm 0 3mm; color: var(--accent); }
+  p  { margin: 0 0 3mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+  th, td { text-align: left; padding: 2mm 3mm; border-bottom: 1px solid var(--line); }
+  img { max-width: 100%; }
+
+  /* Screen preview only: grey desk, pages as sheets, overflow flagged red. */
+  @media screen {
+    body { background: #e5e5e5; padding: 10mm 0; }
+    .page { margin: 0 auto 10mm; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+    .page.overflow { outline: 3px solid #e11; }
+    .page.overflow::after { content: "CONTENT OVERFLOWS THIS PAGE"; position: absolute; top: 0; left: 0;
+          background: #e11; color: #fff; font: bold 9pt sans-serif; padding: 1mm 3mm; }
+  }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <h1>Document title</h1>
+  <p>Page content goes here.</p>
+  <div class="page-number">1</div>
+</section>
+
+<section class="page">
+  <h2>Section</h2>
+  <p>Next page.</p>
+  <div class="page-number">2</div>
+</section>
+
+<script>
+  // Flags any page whose content does not fit (screen only; print hides the outline).
+  addEventListener('load', () => document.querySelectorAll('.page').forEach(p =>
+    p.classList.toggle('overflow', p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1)));
+</script>
+</body>
+</html>

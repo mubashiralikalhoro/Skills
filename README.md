@@ -33,6 +33,7 @@ Claude picks a skill up automatically from its `description`, or you invoke it b
 | [create-image-gemini](#create-image-gemini) | Generate/edit images with Gemini (Nano Banana / Pro / Imagen); live model list, Claude picks by complexity |
 | [dot-deploy-creator](#dot-deploy-creator) | Write a VPS `.deploy.sh` (pull → install → Prisma → build → pm2 / systemd / docker / `/var/www`) for any Node, Next.js, Vite, .NET or Python repo |
 | [dotnet-builder](#dotnet-builder) | Scaffold/edit ASP.NET Core Web API backends in one fixed layered structure |
+| [html-pdf](#html-pdf) | Make a PDF via an editable paged HTML first (one fixed-size section per page, browser preview); matches the project's design, generic outside one; headless-Chrome print only after approval |
 | [incremental-changes](#incremental-changes) | Make and verify changes so the old version keeps working next to the new one on a shared DB (expand → migrate → contract, mixed-version + rollback check) |
 | [nodejs-builder](#nodejs-builder) | Scaffold/edit Express + TypeScript backends via `npx express-typescript-app`; every handler through `createController`, errors thrown as `ApiError` |
 | [react-panel-builder](#react-panel-builder) | Build React admin panels from a fixed Vite + TS + Tailwind template |
@@ -173,6 +174,23 @@ Non-negotiable conventions:
 Handles three task types: new project (scaffold checklist), adding to an existing project
 (entity → DbContext → migration → service → DTOs → controller), and fixing/refactoring inside the
 correct layer. Matches an existing codebase's style rather than fighting it.
+
+---
+
+### html-pdf
+
+PDFs without fighting a PDF library: Claude writes the document as a paged HTML file, you review it
+in the browser and ask for changes, and only when you approve does it print to PDF.
+
+```
+content → design baseline (inside a project) → <slug>.html (template: one <section class="page"> per page, A4 default)
+→ preview + edit loop → approve → bash html-pdf/scripts/to-pdf.sh <slug>.html → <slug>.pdf
+```
+
+- Inside a project it first studies the project's colours, fonts, logo, spacing and look, records them as a
+  design baseline at the top of the HTML, and styles the document to match. Outside one: simple generic look.
+- Fixed-size pages, so the preview is the PDF. Pages whose content overflows are outlined red on screen.
+- Converter is headless Chrome/Chromium/Edge `--print-to-pdf` (no npm/pip install); page size from `@page`.
 
 ---
 
