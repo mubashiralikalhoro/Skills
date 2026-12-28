@@ -20,3 +20,8 @@ node_modules
 create-image-gemini/**/config.json
 *gemini*key*
 generated-images/
+
+# video-explainer-creator: cached Remotion bundle
+video-explainer-creator/template/.bundle/
+# generated explainer videos
+.video-explainer/

@@ -43,6 +43,7 @@ Claude picks a skill up automatically from its `description`, or you invoke it b
 | [talk-to-me](#talk-to-me) | Speak replies aloud with a local offline TTS engine; latches on until turned off |
 | [the-designer](#the-designer) | Single-agent designer: picks the best installed design skills for the task and loads them together (component, page, site, PDF, deck…) |
 | [the-designer-team](#the-designer-team) | Multi-agent version: every installed design skill as a panel → blind critique → one Director-synthesized design. Token-heavy; explicit request only |
+| [video-explainer-creator](#video-explainer-creator) | Fast narrated 16:9 explainer videos of code or concepts: quick script → parallel slide JSON → local Kokoro voice + prebuilt dark Remotion slides → MP4 (no API cost) |
 | [website-info-collector](#website-info-collector) | Crawl a whole site with a browser into structured Markdown under `.website-info-collector/` |
 | [website-redesign](#website-redesign) | URL in, complete redesigned site out — collector + the-designer (or the-designer-team on request) + full build |
 
@@ -424,6 +425,30 @@ offline, no API keys.
 - Spoken lines are the substance of the reply in natural, casual prose — no tables, code or paths.
 - Shift interrupts all audio globally; the monitor is blocked as an output device.
 - `scripts/setup.sh` wires the venv; engine notes in `references/engine.md`.
+
+---
+
+### video-explainer-creator
+
+"Explain this code in a video": a short narrated explainer, fast, always 1920×1080 16:9. Cut down
+from the output-video-skill Remotion pipeline (no Gemini, no images, music or approval gate). The voice is
+Kokoro-82M running locally through the talk-to-me venv: offline, with no API cost.
+
+```
+understand the real source → script.md (one pass) → video.json + slides/*.json (parallel writes)
+→ node template/render.mjs .video-explainer/<slug> --stills → MP4
+```
+
+- Fixed look, built once: near-black dotted ground, Archivo headings, Instrument Serif italic
+  emphasis, JetBrains Mono labels and code, one accent colour.
+- Six slide types: `title`, `statement`, `points`, `code` (stepped line highlights with notes),
+  `flow`, `compare`. Every slide has a `say` narration line. Slide length follows the voice, and code
+  steps highlight exactly when their own line is spoken. Voice lines are cached by text hash, and the
+  track is loudness-normalised and muxed in with ffmpeg.
+- A video is only data in `<project>/.video-explainer/<slug>/`. The template bundle is cached and
+  rebuilds itself only when `template/src` changes, so a 1-minute video renders in about 30 s.
+- Once per machine: `npm install --prefix video-explainer-creator/template`, with talk-to-me set up
+  (for Kokoro) and `ffmpeg` on PATH.
 
 ---
 
